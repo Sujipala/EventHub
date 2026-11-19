@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{% if mode == 'edit' %}Edit event{% else %}Create event{% endif %}{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width:900px">
+  <h1 class="h2 mb-1">{% if mode == 'edit' %}Edit event{% else %}Create a new event{% endif %}</h1>
+  <p class="text-muted mb-4">{% if user.is_admin_role %}As an administrator your events are published immediately.{% else %}New events are reviewed by an administrator before they become public.{% endif %}</p>
+  <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+    {% include "partials/_form_errors.html" %}
+    <div class="surface mb-4"><h5 class="mb-3"><i class="bi bi-info-circle me-2 text-primary"></i>Basics</h5>
+      {% include "partials/_field.html" with field=form.title %}
+      <div class="row"><div class="col-md-6">{% include "partials/_field.html" with field=form.category %}</div><div class="col-md-6 d-flex align-items-center pt-3">{% include "partials/_field.html" with field=form.is_festival %}</div></div>
+      {% include "partials/_field.html" with field=form.description %}
+      {% include "partials/_field.html" with field=form.poster %}
+      {% if mode == 'edit' and event.poster %}<img src="{{ event.poster.url }}" alt="Current poster" class="rounded-3 mb-2" style="max-height:120px"><p class="small text-muted">Current poster - upload a new file to replace it.</p>{% endif %}
+    </div>
+    <div class="surface mb-4"><h5 class="mb-3"><i class="bi bi-calendar-event me-2 text-primary"></i>Date & time</h5>
+      <div class="row"><div class="col-md-6">{% include "partials/_field.html" with field=form.start_date %}</div><div class="col-md-6">{% include "partials/_field.html" with field=form.end_date %}</div>
+      <div class="col-md-6">{% include "partials/_field.html" with field=form.start_time %}</div><div class="col-md-6">{% include "partials/_field.html" with field=form.end_time %}</div></div>
+      {% include "partials/_field.html" with field=form.registration_deadline %}
+    </div>
+    <div class="surface mb-4"><h5 class="mb-3"><i class="bi bi-geo-alt me-2 text-primary"></i>Location</h5>
+      {% include "partials/_field.html" with field=form.venue %}
+      <div class="row"><div class="col-md-6">{% include "partials/_field.html" with field=form.city %}</div><div class="col-md-6">{% include "partials/_field.html" with field=form.state %}</div></div>
+    </div>
+    <div class="surface mb-4"><h5 class="mb-3"><i class="bi bi-ticket-perforated me-2 text-primary"></i>Registration & contact</h5>
+      <div class="row"><div class="col-md-4">{% include "partials/_field.html" with field=form.capacity %}</div><div class="col-md-4 d-flex align-items-center pt-3">{% include "partials/_field.html" with field=form.is_free %}</div><div class="col-md-4">{% include "partials/_field.html" with field=form.ticket_price %}</div>
+      <div class="col-md-6">{% include "partials/_field.html" with field=form.contact_email %}</div><div class="col-md-6">{% include "partials/_field.html" with field=form.contact_phone %}</div></div>
+    </div>
+    <div class="d-flex gap-2"><button class="btn btn-primary btn-lg" type="submit">{% if mode == 'edit' %}Save changes{% else %}Submit event{% endif %}</button><a class="btn btn-soft btn-lg" href="{% if mode == 'edit' %}{{ event.get_absolute_url }}{% else %}{% url 'dashboard:home' %}{% endif %}">Cancel</a></div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Check-in{% endblock %}
+{% block content %}
+<div class="container"><div class="auth-wrap"><div class="surface text-center">
+  {% if not reg.is_confirmed %}<i class="bi bi-x-circle-fill display-3 text-danger"></i><h3 class="mt-2">Invalid ticket</h3><p class="text-muted">This registration was cancelled.</p>
+  {% elif reg.attended %}<i class="bi bi-check-circle-fill display-3 text-success"></i><h3 class="mt-2">Already checked in</h3><p class="text-muted">{{ reg.user.display_name }} was checked in {{ reg.attended_at|date:"j M, g:i A" }}.</p>
+  {% else %}<i class="bi bi-qr-code-scan display-3 text-primary"></i><h3 class="mt-2">Valid ticket</h3><p class="mb-1"><strong>{{ reg.user.display_name }}</strong> · {{ reg.user.email }}</p><p class="text-muted">{{ event.title }}</p>
+  <form method="post">{% csrf_token %}<button class="btn btn-primary btn-lg w-100" type="submit"><i class="bi bi-person-check me-1"></i>Mark as attended</button></form>{% endif %}
+  <a class="btn btn-soft mt-3" href="{% url 'dashboard:attendees' event.slug %}">Attendee list</a>
+</div></div></div>
+{% endblock %}

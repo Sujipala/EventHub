@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block title %}Event calendar{% endblock %}
+{% block content %}
+<div class="container pb-4">
+  <div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div><h1>{{ first|date:"F Y" }}</h1><p class="text-muted mb-0">{{ event_total }} event{{ event_total|pluralize }} this month</p></div>
+    <div class="d-flex gap-2"><a class="btn btn-soft" href="?year={{ prev.year }}&month={{ prev.month }}" aria-label="Previous month"><i class="bi bi-chevron-left"></i></a><a class="btn btn-soft" href="{% url 'events:calendar' %}">Today</a><a class="btn btn-soft" href="?year={{ next.year }}&month={{ next.month }}" aria-label="Next month"><i class="bi bi-chevron-right"></i></a></div>
+  </div>
+  <div class="cal-grid mb-1">{% for d in weekdays %}<div class="cal-head">{{ d }}</div>{% endfor %}</div>
+  <div class="cal-grid">
+    {% for week in weeks %}{% for day in week %}
+    <div class="cal-cell {% if not day.in_month %}off{% endif %} {% if day.is_today %}today{% endif %}">
+      <a class="cal-num text-reset" href="{% url 'events:list' %}?date={{ day.date|date:'Y-m-d' }}">{{ day.date.day }}</a>
+      {% for ev in day.events|slice:":3" %}<a class="cal-ev" href="{{ ev.get_absolute_url }}" title="{{ ev.title }}">{{ ev.title }}</a>{% endfor %}
+      {% if day.events|length > 3 %}<a class="small fw-semibold" href="{% url 'events:list' %}?date={{ day.date|date:'Y-m-d' }}">+{{ day.events|length|add:'-3' }} more</a>{% endif %}
+    </div>{% endfor %}{% endfor %}
+  </div>
+</div>
+{% endblock %}

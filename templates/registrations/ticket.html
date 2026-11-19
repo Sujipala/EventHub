@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% block title %}Ticket · {{ event.title }}{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="ticket">
+    <div class="ticket-main">
+      <span class="chip chip-primary mb-2"><i class="bi {{ event.category.icon }}"></i>{{ event.category.name }}</span>
+      <h2 class="mb-3">{{ event.title }}</h2>
+      <div class="row g-3 small">
+        <div class="col-6"><div class="text-muted fw-bold text-uppercase" style="font-size:.7rem">Attendee</div><div class="fw-semibold">{{ reg.user.display_name }}</div></div>
+        <div class="col-6"><div class="text-muted fw-bold text-uppercase" style="font-size:.7rem">Status</div>{% if reg.is_confirmed %}<span class="chip chip-success">Confirmed</span>{% else %}<span class="chip chip-danger">Cancelled</span>{% endif %}{% if reg.attended %} <span class="chip chip-primary">Checked in</span>{% endif %}</div>
+        <div class="col-6"><div class="text-muted fw-bold text-uppercase" style="font-size:.7rem">Date</div><div class="fw-semibold">{{ event.start_date|date:"D, j M Y" }}{% if event.is_multi_day %} – {{ event.end_date|date:"j M" }}{% endif %}</div></div>
+        <div class="col-6"><div class="text-muted fw-bold text-uppercase" style="font-size:.7rem">Time</div><div class="fw-semibold">{{ event.start_time|time:"g:i A" }} – {{ event.end_time|time:"g:i A" }}</div></div>
+        <div class="col-12"><div class="text-muted fw-bold text-uppercase" style="font-size:.7rem">Venue</div><div class="fw-semibold">{{ event.venue }}, {{ event.city }}, {{ event.state }}</div></div>
+      </div>
+      <div class="mt-4 d-flex gap-2 no-print"><button class="btn btn-primary btn-sm" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print / Save PDF</button><a class="btn btn-soft btn-sm" href="{{ event.get_absolute_url }}">Event page</a></div>
+    </div>
+    <div class="ticket-stub">
+      {% if reg.is_confirmed %}<img src="{% url 'registrations:ticket_qr' reg.ticket_code %}" alt="QR code for check-in" width="170" height="170"><div class="fw-bold">Scan at entry</div>{% else %}<i class="bi bi-x-circle display-3"></i><div class="fw-bold">Ticket void</div>{% endif %}
+      <div class="ticket-code">{{ reg.ticket_code }}</div>
+    </div>
+  </div>
+</div>
+{% endblock %}

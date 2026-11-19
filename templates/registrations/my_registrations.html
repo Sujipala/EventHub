@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% block title %}My registrations{% endblock %}
+{% block content %}
+<div class="container pb-4" style="max-width:960px">
+  <div class="page-header"><h1>My registrations</h1><p class="text-muted mb-0">Your tickets and event history.</p></div>
+  <ul class="nav nav-pills gap-2 mb-4">
+    <li class="nav-item"><a class="nav-link {% if tab == 'upcoming' %}active{% endif %}" href="?tab=upcoming">Upcoming <span class="badge bg-light text-dark">{{ counts.upcoming }}</span></a></li>
+    <li class="nav-item"><a class="nav-link {% if tab == 'past' %}active{% endif %}" href="?tab=past">Past <span class="badge bg-light text-dark">{{ counts.past }}</span></a></li>
+    <li class="nav-item"><a class="nav-link {% if tab == 'cancelled' %}active{% endif %}" href="?tab=cancelled">Cancelled <span class="badge bg-light text-dark">{{ counts.cancelled }}</span></a></li>
+  </ul>
+  {% for reg in registrations %}
+  <div class="surface mb-3 p-3"><div class="row g-3 align-items-center">
+    <div class="col-auto">{% if reg.event.poster %}<img src="{{ reg.event.poster.url }}" alt="" class="rounded-3" style="width:110px;height:76px;object-fit:cover">{% else %}<div class="poster-fallback rounded-3" style="width:110px;height:76px;font-size:1.6rem"><i class="bi {{ reg.event.category.icon }}"></i></div>{% endif %}</div>
+    <div class="col"><a href="{{ reg.event.get_absolute_url }}" class="fw-bold text-reset fs-6">{{ reg.event.title }}</a>
+      <div class="text-muted small"><i class="bi bi-calendar-event me-1"></i>{{ reg.event.start_date|date:"D, j M Y" }} · {{ reg.event.start_time|time:"g:i A" }} &nbsp; <i class="bi bi-geo-alt me-1"></i>{{ reg.event.city }}</div>
+      <div class="mt-1">{% if reg.status == 'confirmed' %}<span class="chip chip-success">Confirmed</span>{% else %}<span class="chip chip-muted">Cancelled</span>{% endif %}{% if reg.attended %} <span class="chip chip-primary"><i class="bi bi-person-check"></i> Attended</span>{% endif %}{% if reg.event.status == 'cancelled' %} <span class="chip chip-danger">Event cancelled</span>{% endif %}</div></div>
+    <div class="col-12 col-md-auto d-flex gap-2">
+      {% if reg.status == 'confirmed' %}<a class="btn btn-primary btn-sm" href="{% url 'registrations:ticket' reg.ticket_code %}"><i class="bi bi-qr-code me-1"></i>Ticket</a>
+      {% if tab == 'upcoming' %}<form method="post" action="{% url 'registrations:cancel' reg.event.slug %}" data-confirm="Cancel this registration?">{% csrf_token %}<input type="hidden" name="next" value="/registrations/"><button class="btn btn-outline-danger btn-sm" type="submit">Cancel</button></form>{% endif %}
+      {% else %}<a class="btn btn-soft btn-sm" href="{{ reg.event.get_absolute_url }}">View event</a>{% endif %}</div>
+  </div></div>
+  {% empty %}{% include "partials/_empty.html" with icon="bi-ticket-perforated" title="Nothing here yet" text="Register for an event and your ticket will show up here." cta_url="/events/" cta_label="Find events" %}{% endfor %}
+</div>
+{% endblock %}

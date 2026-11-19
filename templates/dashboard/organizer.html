@@ -1,0 +1,33 @@
+{% extends "dashboard/base.html" %}{% block title %}Organizer dashboard{% endblock %}
+{% block extra_js %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>{% endblock %}
+{% block dash %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4"><div><h1 class="h3 mb-0">Hello, {{ user.first_name|default:user.username }} 👋</h1><p class="text-muted mb-0">Here's how your events are performing.</p></div><a href="{% url 'events:create' %}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>New event</a></div>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3"><div class="stat-card"><div class="icon bg-primary-subtle text-primary"><i class="bi bi-calendar-event"></i></div><div><div class="num">{{ stats.total }}</div><div class="lbl">Events created</div></div></div></div>
+  <div class="col-6 col-xl-3"><div class="stat-card"><div class="icon bg-warning-subtle text-warning"><i class="bi bi-hourglass-split"></i></div><div><div class="num">{{ stats.pending }}</div><div class="lbl">Pending</div></div></div></div>
+  <div class="col-6 col-xl-3"><div class="stat-card"><div class="icon bg-success-subtle text-success"><i class="bi bi-patch-check"></i></div><div><div class="num">{{ stats.approved }}</div><div class="lbl">Approved</div></div></div></div>
+  <div class="col-6 col-xl-3"><div class="stat-card"><div class="icon bg-danger-subtle text-danger"><i class="bi bi-x-octagon"></i></div><div><div class="num">{{ stats.rejected }}</div><div class="lbl">Rejected</div></div></div></div>
+  <div class="col-6"><div class="stat-card"><div class="icon bg-info-subtle text-info"><i class="bi bi-people"></i></div><div><div class="num">{{ stats.registrations }}</div><div class="lbl">Total registrations</div></div></div></div>
+  <div class="col-6"><div class="stat-card"><div class="icon bg-secondary-subtle text-secondary"><i class="bi bi-person-check"></i></div><div><div class="num">{{ stats.attended }}</div><div class="lbl">Checked-in attendees</div></div></div></div>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-lg-7"><div class="surface"><h6 class="fw-bold">Registrations - last 14 days</h6><div class="chart-box"><canvas id="chart-daily" aria-label="Registrations per day"></canvas></div></div></div>
+  <div class="col-lg-5"><div class="surface"><h6 class="fw-bold">Top events: registered vs capacity</h6><div class="chart-box"><canvas id="chart-events" aria-label="Registrations per event"></canvas></div></div></div>
+</div>
+<div class="surface mb-4"><h5 class="mb-3">My events</h5>
+  {% if events %}<div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Event</th><th>Date</th><th>Status</th><th>Registered</th><th class="text-end">Actions</th></tr></thead><tbody>
+  {% for e in events %}<tr>
+    <td><div class="d-flex align-items-center gap-2">{% if e.poster %}<img class="table-thumb" src="{{ e.poster.url }}" alt="">{% else %}<div class="table-thumb d-grid place-items-center text-primary" style="display:grid;place-items:center"><i class="bi {{ e.category.icon }}"></i></div>{% endif %}<div><a class="fw-semibold text-reset" href="{{ e.get_absolute_url }}">{{ e.title }}</a><div class="small text-muted">{{ e.city }} · {{ e.category.name }}</div></div></div></td>
+    <td class="text-nowrap">{{ e.start_date|date:"j M Y" }}</td>
+    <td><span class="chip {% if e.status == 'approved' %}chip-success{% elif e.status == 'pending' %}chip-warning{% elif e.status == 'rejected' %}chip-danger{% else %}chip-muted{% endif %}">{{ e.get_status_display }}</span>{% if e.status == 'rejected' and e.rejection_reason %}<div class="small text-danger mt-1" style="max-width:220px">{{ e.rejection_reason }}</div>{% endif %}</td>
+    <td style="min-width:130px"><div class="small fw-semibold">{{ e.reg_count }} / {{ e.capacity }}</div><div class="progress mt-1"><div class="progress-bar" style="width:{{ e.fill_percent }}%"></div></div></td>
+    <td class="text-end text-nowrap"><a class="btn btn-soft btn-sm" href="{% url 'dashboard:attendees' e.slug %}" title="Registrations"><i class="bi bi-people"></i></a> <a class="btn btn-soft btn-sm" href="{% url 'events:edit' e.slug %}" title="Edit"><i class="bi bi-pencil"></i></a> <a class="btn btn-outline-danger btn-sm" href="{% url 'events:delete' e.slug %}" title="Delete"><i class="bi bi-trash"></i></a></td>
+  </tr>{% endfor %}</tbody></table></div>
+  {% else %}{% include "partials/_empty.html" with icon="bi-calendar-plus" title="You haven't created any events" text="Create your first event - it will go live after admin approval." cta_url="/events/new/" cta_label="Create event" %}{% endif %}
+</div>
+<div class="surface"><h5 class="mb-3">Latest registrations</h5>
+  {% for r in recent_regs %}<div class="d-flex justify-content-between align-items-center py-2 {% if not forloop.last %}border-bottom{% endif %}"><div><strong>{{ r.user.display_name }}</strong> <span class="text-muted">registered for</span> <a href="{% url 'dashboard:attendees' r.event.slug %}">{{ r.event.title }}</a></div><small class="text-muted text-nowrap">{{ r.created_at|timesince }} ago</small></div>
+  {% empty %}<p class="text-muted mb-0">No registrations yet.</p>{% endfor %}
+</div>
+{{ chart|json_script:"chart-data" }}
+{% endblock %}

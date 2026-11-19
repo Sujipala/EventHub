@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Explore events{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-header"><h1>{% if values.festival %}Festivals & cultural celebrations{% else %}Explore events{% endif %}</h1><p class="text-muted mb-0">{{ page_obj.paginator.count }} event{{ page_obj.paginator.count|pluralize }} found</p></div>
+  <div class="row g-4 pb-4">
+    <aside class="col-lg-3"><form class="surface filter-bar" method="get">
+      <div class="d-flex justify-content-between align-items-center mb-3"><h6 class="mb-0 fw-bold"><i class="bi bi-sliders me-1"></i>Filters</h6>{% if filters_active %}<a href="{% url 'events:list' %}" class="small">Clear all</a>{% endif %}</div>
+      <div class="mb-3"><label class="form-label" for="q">Event name</label><input id="q" class="form-control" type="search" name="q" value="{{ values.q }}" placeholder="Search by name"></div>
+      <div class="mb-3"><label class="form-label" for="location">Location</label><input id="location" class="form-control" type="search" name="location" value="{{ values.location }}" placeholder="City, venue or state"></div>
+      <div class="mb-3"><label class="form-label" for="category">Category</label><select id="category" class="form-select" name="category"><option value="">All categories</option>{% for c in categories %}<option value="{{ c.slug }}" {% if values.category == c.slug %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></div>
+      <div class="mb-3"><label class="form-label" for="city">City</label><select id="city" class="form-select" name="city"><option value="">All cities</option>{% for c in cities %}<option value="{{ c }}" {% if values.city == c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
+      <div class="mb-3"><label class="form-label" for="when">When</label><select id="when" class="form-select" name="when">{% for v, l in when_choices %}<option value="{{ v }}" {% if values.when == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+      <div class="mb-3"><label class="form-label" for="date">Specific date</label><input id="date" class="form-control" type="date" name="date" value="{{ values.date }}"></div>
+      <div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="festival" value="1" id="f1" {% if values.festival %}checked{% endif %}><label class="form-check-label" for="f1">Festivals only</label></div>
+      <div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="free" value="1" id="f2" {% if values.free %}checked{% endif %}><label class="form-check-label" for="f2">Free events</label></div>
+      <div class="form-check mb-3"><input class="form-check-input" type="checkbox" name="past" value="1" id="f3" {% if values.past %}checked{% endif %}><label class="form-check-label" for="f3">Include past events</label></div>
+      <input type="hidden" name="sort" value="{{ values.sort }}">
+      <button class="btn btn-primary w-100" type="submit">Apply filters</button>
+    </form></aside>
+    <div class="col-lg-9">
+      <form method="get" class="d-flex justify-content-end align-items-center gap-2 mb-3">
+        {% for k, v in values.items %}{% if k != 'sort' and k != 'page' and v %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endif %}{% endfor %}
+        <label for="sort" class="small text-muted fw-semibold mb-0">Sort by</label>
+        <select id="sort" name="sort" class="form-select form-select-sm w-auto" onchange="this.form.submit()">{% for v, l in sort_choices %}<option value="{{ v }}" {% if values.sort == v or not values.sort and v == 'soonest' %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+        <noscript><button class="btn btn-sm btn-primary">Go</button></noscript>
+      </form>
+      {% if page_obj %}{% include "partials/_event_grid.html" with events=page_obj %}{% include "partials/_pagination.html" %}
+      {% else %}{% include "partials/_empty.html" with icon="bi-search" title="No events match your search" text="Try removing a filter or searching with different keywords." cta_url="/events/" cta_label="Reset filters" %}{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

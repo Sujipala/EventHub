@@ -1,0 +1,7 @@
+{% extends "dashboard/base.html" %}{% block title %}Category{% endblock %}
+{% block dash %}
+<h1 class="h3 mb-3">{% if category %}Edit{% else %}New{% endif %} category</h1>
+<div class="surface" style="max-width:560px"><form method="post" novalidate>{% csrf_token %}{% include "partials/_form_errors.html" %}{% for field in form %}{% include "partials/_field.html" %}{% endfor %}
+<p class="small text-muted">Icons come from <a href="https://icons.getbootstrap.com/" target="_blank" rel="noopener">Bootstrap Icons</a> - e.g. <code>bi-music-note-beamed</code>.</p>
+<div class="d-flex gap-2"><button class="btn btn-primary" type="submit">Save</button><a class="btn btn-soft" href="{% url 'dashboard:admin_categories' %}">Cancel</a></div></form></div>
+{% endblock %}

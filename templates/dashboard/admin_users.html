@@ -1,0 +1,17 @@
+{% extends "dashboard/base.html" %}{% block title %}Users{% endblock %}
+{% block dash %}
+<h1 class="h3 mb-3">Users & organizers</h1>
+<div class="surface">
+  <form class="row g-2 mb-3" method="get"><div class="col-md-6"><input class="form-control" type="search" name="q" value="{{ q }}" placeholder="Search name, username or email" aria-label="Search"></div>
+    <div class="col-md-3"><select class="form-select" name="role" aria-label="Role"><option value="">All roles</option>{% for v, l in roles %}<option value="{{ v }}" {% if role == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div><div class="col-md-3"><button class="btn btn-primary w-100">Filter</button></div></form>
+  {% if page_obj %}<div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>User</th><th>Role</th><th>Events</th><th>Registrations</th><th>Joined</th><th class="text-end">Actions</th></tr></thead><tbody>
+  {% for u in page_obj %}<tr>
+    <td><div class="d-flex align-items-center gap-2">{% include "partials/_avatar.html" %}<div><div class="fw-semibold">{{ u.display_name }} {% if not u.is_active %}<span class="chip chip-danger">Inactive</span>{% endif %}</div><small class="text-muted">{{ u.email }}</small></div></div></td>
+    <td>{% if u.pk == user.pk or u.is_superuser and not user.is_superuser %}<span class="chip chip-primary">{{ u.get_role_display }}</span>{% else %}
+      <form method="post" action="{% url 'dashboard:user_role' u.pk %}" class="d-flex gap-1" data-no-loading>{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><select name="role" class="form-select form-select-sm" style="min-width:140px" aria-label="Role for {{ u.username }}">{% for v, l in roles %}<option value="{{ v }}" {% if u.role == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select><button class="btn btn-soft btn-sm" type="submit">Set</button></form>{% endif %}</td>
+    <td>{{ u.event_count }}</td><td>{{ u.reg_count }}</td><td class="small text-nowrap">{{ u.date_joined|date:"j M Y" }}</td>
+    <td class="text-end">{% if u.pk != user.pk and not u.is_superuser or user.is_superuser and u.pk != user.pk %}<form method="post" action="{% url 'dashboard:user_toggle' u.pk %}" data-confirm="{% if u.is_active %}Deactivate{% else %}Activate{% endif %} {{ u.username }}?">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-sm {% if u.is_active %}btn-outline-danger{% else %}btn-success{% endif %}" type="submit">{% if u.is_active %}Deactivate{% else %}Activate{% endif %}</button></form>{% endif %}</td>
+  </tr>{% endfor %}</tbody></table></div>{% include "partials/_pagination.html" %}
+  {% else %}{% include "partials/_empty.html" with icon="bi-people" title="No users found" text="Try a different search." %}{% endif %}
+</div>
+{% endblock %}

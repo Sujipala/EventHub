@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block footer %}{% endblock %}
+{% block content %}
+<div class="container"><div class="dash-shell">
+  <aside class="dash-side"><div class="surface p-2"><nav class="nav flex-column gap-1">
+    {% with u=request.resolver_match.url_name %}
+    {% if user.is_admin_role %}
+      <div class="px-3 pt-2 pb-1 small text-muted fw-bold text-uppercase">Administration</div>
+      <a class="nav-link {% if u == 'admin_overview' %}active{% endif %}" href="{% url 'dashboard:admin_overview' %}"><i class="bi bi-speedometer2"></i>Overview</a>
+      <a class="nav-link {% if u == 'admin_events' %}active{% endif %}" href="{% url 'dashboard:admin_events' %}"><i class="bi bi-calendar-check"></i>All events</a>
+      <a class="nav-link {% if u == 'admin_users' %}active{% endif %}" href="{% url 'dashboard:admin_users' %}"><i class="bi bi-people"></i>Users & organizers</a>
+      <a class="nav-link {% if u == 'admin_categories' or u == 'category_create' or u == 'category_edit' %}active{% endif %}" href="{% url 'dashboard:admin_categories' %}"><i class="bi bi-tags"></i>Categories</a>
+      <a class="nav-link {% if u == 'admin_registrations' %}active{% endif %}" href="{% url 'dashboard:admin_registrations' %}"><i class="bi bi-ticket-perforated"></i>Registrations</a>
+    {% endif %}
+    <div class="px-3 pt-2 pb-1 small text-muted fw-bold text-uppercase">Organizer</div>
+    <a class="nav-link {% if u == 'organizer' or u == 'attendees' %}active{% endif %}" href="{% url 'dashboard:organizer' %}"><i class="bi bi-grid"></i>My events</a>
+    <a class="nav-link" href="{% url 'events:create' %}"><i class="bi bi-plus-circle"></i>Create event</a>
+    {% if user.is_admin_role %}<a class="nav-link" href="{% url 'admin:index' %}"><i class="bi bi-database-gear"></i>Data admin</a>{% endif %}
+    {% endwith %}
+  </nav></div></aside>
+  <section style="min-width:0">{% block dash %}{% endblock %}</section>
+</div></div>
+{% endblock %}

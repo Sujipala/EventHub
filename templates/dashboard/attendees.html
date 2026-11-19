@@ -1,0 +1,27 @@
+{% extends "dashboard/base.html" %}{% block title %}Attendees · {{ event.title }}{% endblock %}
+{% block dash %}
+<a href="{% url 'dashboard:organizer' %}" class="small"><i class="bi bi-arrow-left"></i> Back to dashboard</a>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 my-3"><div><h1 class="h3 mb-0">{{ event.title }}</h1><p class="text-muted mb-0">{{ event.start_date|date:"j M Y" }} · {{ event.city }}</p></div>
+  <div class="d-flex gap-2"><a class="btn btn-soft" href="{{ event.get_absolute_url }}">View event</a><a class="btn btn-primary" href="{% url 'dashboard:export_attendees' event.slug %}"><i class="bi bi-download me-1"></i>Export CSV</a></div></div>
+<div class="row g-3 mb-4">
+  <div class="col-4"><div class="stat-card"><div class="icon bg-success-subtle text-success"><i class="bi bi-check2-circle"></i></div><div><div class="num">{{ summary.confirmed }}</div><div class="lbl">Confirmed</div></div></div></div>
+  <div class="col-4"><div class="stat-card"><div class="icon bg-primary-subtle text-primary"><i class="bi bi-person-check"></i></div><div><div class="num">{{ summary.attended }}</div><div class="lbl">Attended</div></div></div></div>
+  <div class="col-4"><div class="stat-card"><div class="icon bg-secondary-subtle text-secondary"><i class="bi bi-x-circle"></i></div><div><div class="num">{{ summary.cancelled }}</div><div class="lbl">Cancelled</div></div></div></div>
+</div>
+<div class="surface">
+  <form class="row g-2 mb-3" method="get"><div class="col-md-6"><input class="form-control" type="search" name="q" value="{{ q }}" placeholder="Search name, username or email" aria-label="Search attendees"></div>
+    <div class="col-md-3"><select class="form-select" name="status" aria-label="Status"><option value="">All statuses</option><option value="confirmed" {% if status == 'confirmed' %}selected{% endif %}>Confirmed</option><option value="cancelled" {% if status == 'cancelled' %}selected{% endif %}>Cancelled</option></select></div>
+    <div class="col-md-3"><button class="btn btn-primary w-100" type="submit">Filter</button></div></form>
+  {% if page_obj %}<div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Attendee</th><th>Contact</th><th>Registered</th><th>Status</th><th class="text-end">Actions</th></tr></thead><tbody>
+  {% for r in page_obj %}<tr>
+    <td><div class="d-flex align-items-center gap-2">{% include "partials/_avatar.html" with u=r.user %}<div><div class="fw-semibold">{{ r.user.display_name }}</div><small class="text-muted">@{{ r.user.username }}</small></div></div></td>
+    <td class="small">{{ r.user.email }}{% if r.user.phone %}<br>{{ r.user.phone }}{% endif %}</td>
+    <td class="small text-nowrap">{{ r.created_at|date:"j M, g:i A" }}</td>
+    <td>{% if r.status == 'confirmed' %}<span class="chip chip-success">Confirmed</span>{% else %}<span class="chip chip-muted">Cancelled</span>{% endif %}{% if r.attended %} <span class="chip chip-primary">Attended</span>{% endif %}</td>
+    <td class="text-end text-nowrap">{% if r.status == 'confirmed' %}
+      <form method="post" action="{% url 'dashboard:toggle_attendance' r.pk %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm {% if r.attended %}btn-soft{% else %}btn-primary{% endif %}" type="submit">{% if r.attended %}Undo{% else %}Check in{% endif %}</button></form>
+      <form method="post" action="{% url 'dashboard:remove_registration' r.pk %}" class="d-inline" data-confirm="Cancel this attendee's registration?">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" type="submit" title="Cancel registration"><i class="bi bi-x-lg"></i></button></form>{% endif %}</td>
+  </tr>{% endfor %}</tbody></table></div>{% include "partials/_pagination.html" %}
+  {% else %}{% include "partials/_empty.html" with icon="bi-people" title="No registrations found" text="Share your event link to get people signed up." %}{% endif %}
+</div>
+{% endblock %}

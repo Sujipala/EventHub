@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Discover local events & festivals{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-blob" style="width:340px;height:340px;background:#ff6b57;right:-80px;top:-60px"></div>
+  <div class="container position-relative">
+    <span class="chip" style="background:rgba(255,255,255,.14);color:#fff"><i class="bi bi-stars"></i> Your city's calendar, in one place</span>
+    <h1 class="mt-3 mb-3">Find events & festivals<br>worth showing up for.</h1>
+    <p class="lead mb-4">From college fests and music nights to workshops and cultural celebrations - discover what's happening near you and register in seconds.</p>
+    <form class="hero-search" action="{% url 'events:list' %}" method="get" role="search">
+      <div class="row g-0 align-items-center">
+        <div class="col-md-5 field"><i class="bi bi-search"></i><input class="form-control" type="search" name="q" placeholder="Search events, e.g. Diwali Mela" aria-label="Event name"></div>
+        <div class="col-md-4 field divider"><i class="bi bi-geo-alt"></i><input class="form-control" type="search" name="location" value="{{ city }}" placeholder="City or venue" list="city-list" aria-label="Location"><datalist id="city-list">{% for c in city_options %}<option value="{{ c }}">{% endfor %}</datalist></div>
+        <div class="col-md-3 p-1"><button class="btn btn-primary w-100 py-2" type="submit">Search</button></div>
+      </div>
+    </form>
+    <div class="hero-stats mt-5">
+      <div><strong>{{ stats.events }}+</strong><span>Upcoming events</span></div><div><strong>{{ stats.cities }}</strong><span>Cities</span></div><div><strong>{{ stats.categories }}</strong><span>Categories</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="container" style="margin-top:-2.6rem;position:relative;z-index:2">
+  <div class="row g-3 row-cols-3 row-cols-md-4 row-cols-lg-6">
+    {% for c in categories %}<div class="col"><a class="cat-tile" href="{% url 'events:list' %}?category={{ c.slug }}"><i class="bi {{ c.icon }}"></i>{{ c.name }}<small>{{ c.event_count }} event{{ c.event_count|pluralize }}</small></a></div>{% endfor %}
+  </div>
+</div>
+
+<div class="container pb-4">
+  {% if featured %}<section class="section"><div class="section-head"><div><h2>⭐ Featured events</h2><p>Hand-picked by our team</p></div><a href="{% url 'events:list' %}" class="btn btn-soft btn-sm">View all</a></div>{% include "partials/_event_grid.html" with events=featured %}</section>{% endif %}
+
+  {% if user.is_authenticated and recommended %}<section class="section"><div class="section-head"><div><h2>✨ Recommended for you</h2><p>Based on events you saved or joined{% if user.city %} and your city{% endif %}</p></div></div>{% include "partials/_event_grid.html" with events=recommended %}</section>{% endif %}
+
+  <section class="section">
+    <div class="section-head"><div><h2>📍 Events near {% if city %}{{ city }}{% else %}you{% endif %}</h2><p>Pick a city to see what's on locally</p></div></div>
+    <div class="d-flex flex-wrap gap-2 mb-3">
+      {% for c in city_options %}<a class="btn btn-sm {% if c|lower == city|lower %}btn-primary{% else %}btn-soft{% endif %}" href="?city={{ c|urlencode }}">{{ c }}</a>{% endfor %}
+    </div>
+    {% if city %}{% if nearby %}{% include "partials/_event_grid.html" with events=nearby %}{% else %}{% include "partials/_empty.html" with title="Nothing in this city yet" text="No upcoming events in this city right now. Try another city or browse everything." cta_url="/events/" cta_label="Browse all events" %}{% endif %}
+    {% else %}{% include "partials/_empty.html" with icon="bi-geo-alt" title="Choose a city" text="Select a city above - or add your city to your profile - to see events happening nearby." %}{% endif %}
+  </section>
+
+  <section class="section"><div class="section-head"><div><h2>🗓️ Upcoming events</h2><p>Happening soonest</p></div><a href="{% url 'events:list' %}" class="btn btn-soft btn-sm">See all</a></div>
+    {% if upcoming %}{% include "partials/_event_grid.html" with events=upcoming %}{% else %}{% include "partials/_empty.html" with title="No upcoming events yet" text="Check back soon or publish your own event." cta_url="/events/new/" cta_label="Create an event" %}{% endif %}</section>
+
+  {% if trending %}<section class="section"><div class="section-head"><div><h2>🔥 Trending now</h2><p>Gaining registrations fast</p></div><a href="{% url 'events:list' %}?sort=popular" class="btn btn-soft btn-sm">More popular</a></div>{% include "partials/_event_grid.html" with events=trending %}</section>{% endif %}
+
+  {% if festivals %}<section class="section"><div class="section-head"><div><h2>🎆 Festivals & cultural celebrations</h2><p>Traditions, music, food and community</p></div><a href="{% url 'events:list' %}?festival=1" class="btn btn-soft btn-sm">All festivals</a></div>{% include "partials/_event_grid.html" with events=festivals %}</section>{% endif %}
+
+  {% if popular %}<section class="section"><div class="section-head"><div><h2>🏆 Popular events</h2><p>Most registrations overall</p></div></div>{% include "partials/_event_grid.html" with events=popular %}</section>{% endif %}
+
+  {% if recent %}<section class="section"><div class="section-head"><div><h2>🆕 Recently added</h2><p>Fresh on EventHub</p></div><a href="{% url 'events:list' %}?sort=latest" class="btn btn-soft btn-sm">See newest</a></div>{% include "partials/_event_grid.html" with events=recent %}</section>{% endif %}
+
+  <section class="section"><div class="surface text-center py-5" style="background:linear-gradient(135deg,#5b4bdb,#7a63f5);color:#fff;border:0">
+    <h2 class="mb-2">Hosting something great?</h2><p class="mb-4 opacity-75">Publish your event, manage registrations and track attendance - free.</p>
+    {% if user.is_authenticated and user.can_manage_events %}<a href="{% url 'events:create' %}" class="btn btn-accent btn-lg">Create an event</a>{% else %}<a href="{% url 'accounts:register' %}" class="btn btn-accent btn-lg">Become an organizer</a>{% endif %}
+  </div></section>
+</div>
+{% endblock %}

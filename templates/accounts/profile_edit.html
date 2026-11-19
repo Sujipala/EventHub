@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Edit profile{% endblock %}
+{% block content %}
+<div class="container"><div class="auth-wrap wide"><div class="surface">
+  <h3 class="mb-3">Edit profile</h3>
+  <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+    {% include "partials/_form_errors.html" %}
+    <div class="row">{% for field in form %}<div class="{% if field.name in 'bio avatar organization_name' %}col-12{% else %}col-md-6{% endif %}">{% include "partials/_field.html" %}</div>{% endfor %}</div>
+    <div class="d-flex gap-2"><button class="btn btn-primary" type="submit">Save changes</button><a class="btn btn-soft" href="{% url 'accounts:profile' %}">Cancel</a></div>
+  </form>
+</div></div></div>
+{% endblock %}

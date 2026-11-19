@@ -1,0 +1,28 @@
+{% extends "dashboard/base.html" %}{% block title %}Admin overview{% endblock %}
+{% block extra_js %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>{% endblock %}
+{% block dash %}
+<h1 class="h3 mb-1">Platform overview</h1><p class="text-muted mb-4">Live statistics across EventHub.</p>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3"><div class="stat-card"><div class="icon bg-primary-subtle text-primary"><i class="bi bi-people"></i></div><div><div class="num">{{ stats.users }}</div><div class="lbl">Users</div></div></div></div>
+  <div class="col-6 col-xl-3"><div class="stat-card"><div class="icon bg-info-subtle text-info"><i class="bi bi-megaphone"></i></div><div><div class="num">{{ stats.organizers }}</div><div class="lbl">Organizers</div></div></div></div>
+  <div class="col-6 col-xl-3"><div class="stat-card"><div class="icon bg-success-subtle text-success"><i class="bi bi-calendar-check"></i></div><div><div class="num">{{ stats.events }}</div><div class="lbl">Events ({{ stats.approved }} live)</div></div></div></div>
+  <div class="col-6 col-xl-3"><div class="stat-card"><div class="icon bg-warning-subtle text-warning"><i class="bi bi-hourglass-split"></i></div><div><div class="num">{{ stats.pending }}</div><div class="lbl">Awaiting approval</div></div></div></div>
+  <div class="col-6 col-xl-3"><div class="stat-card"><div class="icon bg-danger-subtle text-danger"><i class="bi bi-ticket-perforated"></i></div><div><div class="num">{{ stats.registrations }}</div><div class="lbl">Registrations</div></div></div></div>
+  <div class="col-6 col-xl-3"><div class="stat-card"><div class="icon bg-secondary-subtle text-secondary"><i class="bi bi-x-octagon"></i></div><div><div class="num">{{ stats.rejected }}</div><div class="lbl">Rejected</div></div></div></div>
+  <div class="col-6 col-xl-3"><div class="stat-card"><div class="icon bg-primary-subtle text-primary"><i class="bi bi-tags"></i></div><div><div class="num">{{ stats.categories }}</div><div class="lbl">Categories</div></div></div></div>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-lg-8"><div class="surface"><h6 class="fw-bold">Registrations & sign-ups (14 days)</h6><div class="chart-box"><canvas id="chart-daily"></canvas></div></div></div>
+  <div class="col-lg-4"><div class="surface"><h6 class="fw-bold">Live events by category</h6><div class="chart-box"><canvas id="chart-categories"></canvas></div></div></div>
+  <div class="col-12"><div class="surface"><h6 class="fw-bold">Events by status</h6><div class="chart-box" style="height:200px"><canvas id="chart-status"></canvas></div></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-xl-7"><div class="surface"><div class="d-flex justify-content-between mb-3"><h5 class="mb-0">Approval queue</h5><a href="{% url 'dashboard:admin_events' %}?status=pending" class="small">View all</a></div>
+    {% for e in pending_events %}<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 py-2 {% if not forloop.last %}border-bottom{% endif %}"><div><a class="fw-semibold text-reset" href="{{ e.get_absolute_url }}">{{ e.title }}</a><div class="small text-muted">by {{ e.organizer.organizer_name }} · {{ e.city }} · {{ e.start_date|date:"j M" }}</div></div>
+      <form method="post" action="{% url 'dashboard:event_approve' e.slug %}" data-no-loading>{% csrf_token %}<input type="hidden" name="next" value="/manage/overview/"><button class="btn btn-success btn-sm"><i class="bi bi-check-lg"></i> Approve</button></form></div>
+    {% empty %}<p class="text-muted mb-0"><i class="bi bi-check-circle text-success me-1"></i>Nothing waiting - you're all caught up.</p>{% endfor %}</div></div>
+  <div class="col-xl-5"><div class="surface"><h5 class="mb-3">Newest users</h5>
+    {% for u in latest_users %}<div class="d-flex align-items-center gap-2 py-2 {% if not forloop.last %}border-bottom{% endif %}">{% include "partials/_avatar.html" %}<div class="flex-grow-1"><div class="fw-semibold">{{ u.display_name }}</div><small class="text-muted">{{ u.email }}</small></div><span class="chip chip-primary">{{ u.get_role_display }}</span></div>{% endfor %}</div></div>
+</div>
+{{ chart|json_script:"chart-data" }}
+{% endblock %}
