@@ -24,16 +24,9 @@ from registrations.models import Registration
 PASSWORD = "Demo@12345"
 
 CATEGORIES = [
-    ("Music & Concerts", "bi-music-note-beamed", ((91, 75, 219), (255, 107, 87))),
-    ("Festivals", "bi-balloon-heart", ((255, 140, 66), (233, 30, 99))),
-    ("Workshops", "bi-tools", ((0, 150, 136), (63, 81, 181))),
-    ("Sports", "bi-trophy", ((46, 125, 50), (0, 188, 212))),
     ("College Programmes", "bi-mortarboard", ((63, 81, 181), (156, 39, 176))),
-    ("Food & Drink", "bi-cup-hot", ((239, 108, 0), (183, 28, 28))),
-    ("Arts & Culture", "bi-palette", ((171, 71, 188), (255, 112, 67))),
-    ("Community", "bi-people", ((0, 121, 107), (255, 193, 7))),
-    ("Tech & Startups", "bi-cpu", ((13, 71, 161), (0, 229, 255))),
-    ("Wellness", "bi-heart-pulse", ((38, 166, 154), (156, 204, 101))),
+    ("Workshops", "bi-tools", ((0, 150, 136), (63, 81, 181))),
+    ("Hackathons", "bi-cpu", ((13, 71, 161), (0, 229, 255))),
 ]
 
 CITIES = [("Bengaluru", "Karnataka"), ("Mysuru", "Karnataka"), ("Mumbai", "Maharashtra"), ("Delhi", "Delhi"), ("Chennai", "Tamil Nadu"),
@@ -41,36 +34,34 @@ CITIES = [("Bengaluru", "Karnataka"), ("Mysuru", "Karnataka"), ("Mumbai", "Mahar
 
 # (title, category, is_festival, venue, city index, days from today, duration days, capacity, free?, price, description)
 EVENTS = [
-    ("Mysuru Dasara Cultural Evenings", "Festivals", True, "Mysore Palace Grounds", 1, 12, 5, 800, True, 0, "Experience the grandeur of Dasara with classical music, dance recitals and a lamp-lit palace procession. Bring family and friends for five evenings of Karnataka's living heritage."),
-    ("Bengaluru Indie Music Night", "Music & Concerts", False, "Phoenix Arena, Whitefield", 0, 6, 1, 300, False, 499, "Six emerging indie bands, one stage. Food trucks, craft beer and a late-night jam session with the artists."),
-    ("Pongal & Harvest Mela", "Festivals", True, "Marina Grounds", 4, 20, 2, 600, True, 0, "A celebration of the harvest season with traditional kolam contests, folk performances, bullock-cart rides and a village-style food court."),
-    ("Full-Stack Django Workshop", "Workshops", False, "Innovation Hub, Koramangala", 0, 9, 1, 60, False, 299, "A hands-on day building and deploying a real Django app. Bring a laptop - we cover models, auth, REST APIs and deployment."),
-    ("Inter-College Football Cup", "Sports", False, "Kanteerava Stadium", 0, 15, 3, 500, True, 0, "Sixteen college teams, three days of knock-out football. Cheer for your campus and win exciting prizes."),
-    ("Kochi Biennale Walk & Talk", "Arts & Culture", False, "Fort Kochi Heritage Square", 7, 8, 1, 120, True, 0, "A guided walk through contemporary installations, followed by an open conversation with participating artists."),
-    ("Hyderabad Biryani Festival", "Food & Drink", True, "Necklace Road Food Plaza", 5, 18, 3, 1000, False, 150, "Forty kitchens, a hundred biryani styles. Live cooking demos and a family-friendly tasting trail."),
-    ("Startup Pitch Friday", "Tech & Startups", False, "T-Hub Auditorium", 5, 4, 1, 150, True, 0, "Ten early-stage startups pitch to a panel of angel investors. Networking over chai after the pitches."),
-    ("Sunrise Yoga at Cubbon Park", "Wellness", False, "Cubbon Park Bandstand", 0, 3, 1, 80, True, 0, "A calming 90-minute beginner-friendly yoga session led by certified instructors. Mats provided."),
-    ("TechFest 2026 - IIT Madras Style", "College Programmes", False, "Engineering Auditorium", 4, 25, 3, 700, True, 0, "Hackathon, robotics arena, paper presentations and guest lectures from industry leaders. Open to students from all colleges."),
-    ("Jaipur Literature Open Mic", "Arts & Culture", False, "Pink City Cafe", 8, 10, 1, 70, True, 0, "Poets, storytellers and stand-up writers take the mic. Sign up to perform or just come to listen."),
-    ("Kolkata Durga Puja Pandal Trail", "Festivals", True, "North Kolkata Pandals", 9, 30, 4, 900, True, 0, "A curated evening trail across Kolkata's most imaginative pandals with a local heritage guide."),
-    ("Mumbai Marathon Warm-up Run", "Sports", False, "Marine Drive", 2, 7, 1, 400, False, 199, "A 10K community run to prepare for the big marathon. Pacers for every speed, hydration stations and finisher medals."),
-    ("Delhi Street Photography Walk", "Workshops", False, "Chandni Chowk", 3, 11, 1, 25, False, 399, "Learn composition, light and candid storytelling while exploring Old Delhi with a professional photographer."),
-    ("Pune Startup Weekend", "Tech & Startups", False, "Co-Work Hub, Baner", 6, 22, 3, 120, False, 249, "Pitch an idea on Friday, build a team on Saturday and launch a prototype by Sunday evening."),
-    ("Neighbourhood Clean-up Drive", "Community", False, "Lalbagh West Gate", 0, 5, 1, 200, True, 0, "Join your neighbours to clean up and plant saplings. Gloves, bags and refreshments provided."),
-    ("Carnatic Classical Sandhya", "Music & Concerts", False, "Chowdiah Memorial Hall", 0, 14, 1, 350, False, 250, "An evening of Carnatic vocals and violin by acclaimed young artists."),
-    ("Diwali Rangoli & Lights Fair", "Festivals", True, "Jayanagar Shopping Complex", 0, 40, 2, 500, True, 0, "Handmade diyas, rangoli competitions, sweets and a community lantern parade."),
-    ("Data Science Bootcamp for Students", "College Programmes", False, "PES University Seminar Hall", 0, 17, 2, 90, True, 0, "Two days of Python, pandas and machine-learning basics with real datasets and a final mini-project."),
-    ("Chennai Sunday Cycling Meetup", "Sports", False, "Besant Nagar Beach", 4, 2, 1, 100, True, 0, "A relaxed 25 km group ride along the coast. Helmets mandatory, snacks at the finish."),
-    ("Weekend Pottery Studio", "Workshops", False, "Clay & Co, Indiranagar", 0, 13, 1, 15, False, 799, "Shape your first bowl on the wheel. All materials and firing included."),
-    ("Kerala Boat Race Viewing Day", "Festivals", True, "Punnamada Lake, Alappuzha", 7, 35, 1, 400, False, 350, "Watch the legendary snake boats race across the backwaters with traditional drummers and local cuisine."),
-    ("Stand-up Comedy Showcase", "Arts & Culture", False, "The Humming Tree", 0, 21, 1, 180, False, 399, "Five rising comedians, one unforgettable night."),
-    ("Mindfulness & Journaling Circle", "Wellness", False, "Lotus Studio, HSR Layout", 0, 16, 1, 25, True, 0, "A gentle guided session on mindfulness and reflective journaling. Beginners welcome."),
-    ("Old Event: Winter Craft Bazaar", "Community", False, "Town Hall Lawns", 2, -9, 2, 200, True, 0, "A past event kept in the data to demonstrate the 'past events' filter."),
+    ("TechNova 2027", "College Programmes", False, "Main Auditorium, Nova Institute of Technology", 0, 7, 2, 500, True, 0, "A grand inter-college technical fest featuring coding, robotics, project exhibitions and technical competitions."),
+    ("InnovateX Project Expo", "College Programmes", False, "Innovation Block, Silver Oak Engineering College", 1, 10, 1, 200, True, 0, "Students showcase innovative engineering projects, creative prototypes and real-world solutions."),
+    ("CodeSprint 2027", "Hackathons", False, "Computer Science Block, Horizon College of Engineering", 0, 14, 1, 150, True, 0, "An exciting coding competition where students solve programming challenges and compete for prizes."),
+    ("Campus Beats", "College Programmes", False, "Open Air Theatre, TechBridge University", 4, 18, 2, 800, True, 0, "A colourful college cultural festival featuring dance, music, drama and student performances."),
+    ("RoboWar Challenge", "College Programmes", False, "Robotics Lab, Nova Institute of Technology", 0, 21, 1, 100, True, 0, "An inter-college robotics competition where teams demonstrate their robot-building skills."),
+    ("AI Vision Workshop", "Workshops", False, "Seminar Hall, Silver Oak Engineering College", 1, 8, 1, 100, True, 0, "A beginner-friendly workshop covering artificial intelligence, machine learning and practical applications."),
+    ("WebCraft Workshop", "Workshops", False, "Computer Lab, Horizon College of Engineering", 0, 12, 1, 80, True, 0, "Learn HTML, CSS, JavaScript and the basics of building modern websites."),
+    ("Circuit Clash", "College Programmes", False, "Electronics Block, TechBridge University", 4, 24, 1, 120, True, 0, "An electronics competition featuring circuit design, debugging and technical challenges."),
+    ("Youth Parliament", "College Programmes", False, "Main Hall, Nova Institute of Technology", 3, 16, 1, 200, True, 0, "A student debate and parliamentary simulation competition."),
+    ("DesignVerse UI/UX Contest", "College Programmes", False, "Design Studio, Silver Oak Engineering College", 6, 19, 1, 100, True, 0, "Create innovative user interfaces and demonstrate your creative design skills."),
+    ("HackFusion 24-Hour Hackathon", "Hackathons", False, "Innovation Centre, Horizon College of Engineering", 0, 25, 2, 250, True, 0, "Build innovative software solutions in a 24-hour inter-college hackathon."),
+    ("CodeStorm 48-Hour Hackathon", "Hackathons", False, "Tech Park, TechBridge University", 4, 30, 2, 300, True, 0, "A 48-hour coding marathon where students develop solutions to real-world problems."),
+    ("GreenTech Hack", "Hackathons", False, "Innovation Hub, Nova Institute of Technology", 0, 35, 2, 180, True, 0, "Develop technology-based solutions for environmental protection and sustainability."),
+    ("HealthTech Challenge", "Hackathons", False, "Research Centre, Silver Oak Engineering College", 1, 28, 2, 150, True, 0, "Create innovative technology solutions for healthcare and medical challenges."),
+    ("FinTech Spark", "Hackathons", False, "Business Innovation Centre, Horizon College of Engineering", 0, 32, 2, 200, True, 0, "Build creative financial technology applications and compete with student teams."),
+    ("AI Buildathon", "Hackathons", False, "AI Research Lab, TechBridge University", 4, 40, 2, 250, True, 0, "Develop AI-powered applications using machine learning and modern AI tools."),
+    ("Smart India Student Challenge", "College Programmes", False, "Main Auditorium, Nova Institute of Technology", 0, 42, 2, 400, True, 0, "A student innovation competition focused on solving everyday problems through technology."),
+    ("AppForge Mobile App Contest", "College Programmes", False, "Computer Science Block, Silver Oak Engineering College", 1, 45, 1, 120, True, 0, "Design and present useful mobile applications for real-world needs."),
+    ("CyberQuest Security Challenge", "College Programmes", False, "Cybersecurity Lab, Horizon College of Engineering", 0, 38, 1, 100, True, 0, "Test your cybersecurity knowledge through ethical hacking and security challenges."),
+    ("Startup Ignite", "College Programmes", False, "Innovation Auditorium, TechBridge University", 4, 50, 1, 200, True, 0, "Present startup ideas, business models and innovative solutions to a judging panel."),
 ]
-PENDING = [("Rooftop Jazz Evening", "Music & Concerts", 0, 19, "Pending approval demo event - jazz trio on a Bengaluru rooftop."),
-           ("Open Source Contribution Sprint", "Tech & Startups", 6, 23, "Pending approval demo event - first-time contributors are welcome.")]
-REJECTED = [("Get Rich Quick Seminar", "Workshops", 3, 14, "Rejected demo event - promotional content.", "Promotional content that does not describe a real event.")]
-
+PENDING = [
+    ("Open Source Contribution Sprint", "Hackathons", 0, 23, "A student hackathon welcoming beginners to open-source contributions."),
+    ("Campus Innovation Workshop", "Workshops", 1, 27, "A workshop for students to explore creative technology projects."),
+]
+REJECTED = [
+    ("Unverified Coding Competition", "Hackathons", 3, 14, "A demo event awaiting proper verification.", "Incomplete event information."),
+]
 
 def font(size):
     for path in ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf", "DejaVuSans-Bold.ttf"):
