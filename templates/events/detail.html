@@ -1,80 +1,398 @@
+```django
 {% extends "base.html" %}
+
 {% block title %}{{ event.title }}{% endblock %}
 {% block meta_description %}{{ event.description|truncatechars:150 }}{% endblock %}
-{% block extra_head %}<meta property="og:title" content="{{ event.title }}"><meta property="og:description" content="{{ event.description|truncatechars:150 }}">{% if event.poster %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ event.poster.url }}">{% endif %}{% endblock %}
+
+{% block extra_head %}
+<meta property="og:title" content="{{ event.title }}">
+<meta property="og:description" content="{{ event.description|truncatechars:150 }}">
+<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ event.category_image_url }}">
+{% endblock %}
+
 {% block content %}
 <div class="container py-4">
-  <nav aria-label="breadcrumb"><ol class="breadcrumb small"><li class="breadcrumb-item"><a href="{% url 'events:home' %}">Home</a></li><li class="breadcrumb-item"><a href="{% url 'events:list' %}?category={{ event.category.slug }}">{{ event.category.name }}</a></li><li class="breadcrumb-item active" aria-current="page">{{ event.title|truncatechars:40 }}</li></ol></nav>
 
-  {% if event.status == 'pending' %}<div class="alert alert-warning"><i class="bi bi-hourglass-split me-1"></i><strong>Pending approval.</strong> This event is only visible to you and administrators until it is approved.</div>
-  {% elif event.status == 'rejected' %}<div class="alert alert-danger"><i class="bi bi-x-octagon me-1"></i><strong>Rejected.</strong> {{ event.rejection_reason }} <a href="{% url 'events:edit' event.slug %}" class="alert-link">Edit and resubmit</a>.</div>
-  {% elif event.status == 'cancelled' %}<div class="alert alert-secondary"><i class="bi bi-slash-circle me-1"></i>This event has been cancelled.</div>{% endif %}
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb small">
+      <li class="breadcrumb-item">
+        <a href="{% url 'events:home' %}">Home</a>
+      </li>
+      <li class="breadcrumb-item">
+        <a href="{% url 'events:list' %}?category={{ event.category.slug }}">
+          {{ event.category.name }}
+        </a>
+      </li>
+      <li class="breadcrumb-item active" aria-current="page">
+        {{ event.title|truncatechars:40 }}
+      </li>
+    </ol>
+  </nav>
 
-  <div class="detail-hero mb-4">{% if event.poster %}<img src="{{ event.poster.url }}" alt="Poster of {{ event.title }}">{% else %}<div class="poster-fallback" style="font-size:5rem"><i class="bi {{ event.category.icon }}"></i></div>{% endif %}</div>
+  {% if event.status == 'pending' %}
+    <div class="alert alert-warning">
+      <i class="bi bi-hourglass-split me-1"></i>
+      <strong>Pending approval.</strong>
+      This event is only visible to you and administrators until it is approved.
+    </div>
+  {% elif event.status == 'rejected' %}
+    <div class="alert alert-danger">
+      <i class="bi bi-x-octagon me-1"></i>
+      <strong>Rejected.</strong>
+      {{ event.rejection_reason }}
+      <a href="{% url 'events:edit' event.slug %}" class="alert-link">
+        Edit and resubmit
+      </a>.
+    </div>
+  {% elif event.status == 'cancelled' %}
+    <div class="alert alert-secondary">
+      <i class="bi bi-slash-circle me-1"></i>
+      This event has been cancelled.
+    </div>
+  {% endif %}
+
+  <!-- Event poster -->
+  <div class="detail-hero mb-4">
+    <img
+      src="{{ event.category_image_url }}"
+      alt="Poster of {{ event.title }}"
+      loading="eager"
+      style="width:100%; height:100%; object-fit:cover;"
+    >
+  </div>
 
   <div class="row g-4">
+
     <div class="col-lg-8">
-      <div class="d-flex flex-wrap gap-2 mb-2"><span class="chip chip-primary"><i class="bi {{ event.category.icon }}"></i>{{ event.category.name }}</span>{% if event.is_festival %}<span class="chip chip-warning">🎆 Festival</span>{% endif %}{% if event.is_featured %}<span class="chip chip-success">⭐ Featured</span>{% endif %}</div>
+
+      <div class="d-flex flex-wrap gap-2 mb-2">
+        <span class="chip chip-primary">
+          <i class="bi {{ event.category.icon }}"></i>
+          {{ event.category.name }}
+        </span>
+
+        {% if event.is_festival %}
+          <span class="chip chip-warning">🎆 Festival</span>
+        {% endif %}
+
+        {% if event.is_featured %}
+          <span class="chip chip-success">⭐ Featured</span>
+        {% endif %}
+      </div>
+
       <h1 class="mb-3">{{ event.title }}</h1>
+
       <div class="surface mb-4">
         <div class="row">
-          <div class="col-md-6"><div class="info-row"><i class="bi bi-calendar-event"></i><div><small>Date</small>{{ event.start_date|date:"l, j F Y" }}{% if event.is_multi_day %}<br>to {{ event.end_date|date:"l, j F Y" }}{% endif %}</div></div></div>
-          <div class="col-md-6"><div class="info-row"><i class="bi bi-clock"></i><div><small>Time</small>{{ event.start_time|time:"g:i A" }} – {{ event.end_time|time:"g:i A" }}</div></div></div>
-          <div class="col-md-6"><div class="info-row"><i class="bi bi-geo-alt"></i><div><small>Venue</small>{{ event.venue }}<br>{{ event.city }}, {{ event.state }}</div></div></div>
-          <div class="col-md-6"><div class="info-row"><i class="bi bi-person-badge"></i><div><small>Organizer</small>{{ event.organizer.organizer_name }}<br><a href="mailto:{{ event.contact_email }}" class="small">{{ event.contact_email }}</a>{% if event.contact_phone %}<br><span class="small">{{ event.contact_phone }}</span>{% endif %}</div></div></div>
+
+          <div class="col-md-6">
+            <div class="info-row">
+              <i class="bi bi-calendar-event"></i>
+              <div>
+                <small>Date</small>
+                {{ event.start_date|date:"l, j F Y" }}
+                {% if event.is_multi_day %}
+                  <br>to {{ event.end_date|date:"l, j F Y" }}
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="info-row">
+              <i class="bi bi-clock"></i>
+              <div>
+                <small>Time</small>
+                {{ event.start_time|time:"g:i A" }} – {{ event.end_time|time:"g:i A" }}
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="info-row">
+              <i class="bi bi-geo-alt"></i>
+              <div>
+                <small>Venue</small>
+                {{ event.venue }}<br>
+                {{ event.city }}, {{ event.state }}
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="info-row">
+              <i class="bi bi-person-badge"></i>
+              <div>
+                <small>Organizer</small>
+                {{ event.organizer.organizer_name }}<br>
+
+                <a href="mailto:{{ event.contact_email }}" class="small">
+                  {{ event.contact_email }}
+                </a>
+
+                {% if event.contact_phone %}
+                  <br>
+                  <span class="small">{{ event.contact_phone }}</span>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
         </div>
       </div>
+
       <h4 class="mb-3">About this event</h4>
       <p class="description">{{ event.description }}</p>
+
       <hr class="my-4">
+
       <h6 class="fw-bold mb-2">Share this event</h6>
+
       <div class="d-flex flex-wrap gap-2">
-        <a class="btn btn-outline-success share-btn" target="_blank" rel="noopener" href="https://wa.me/?text={{ event.title|urlencode }}%20{{ share_url|urlencode }}" aria-label="Share on WhatsApp"><i class="bi bi-whatsapp"></i></a>
-        <a class="btn btn-outline-dark share-btn" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text={{ event.title|urlencode }}&url={{ share_url|urlencode }}" aria-label="Share on X"><i class="bi bi-twitter-x"></i></a>
-        <a class="btn btn-outline-primary share-btn" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u={{ share_url|urlencode }}" aria-label="Share on Facebook"><i class="bi bi-facebook"></i></a>
-        <a class="btn btn-outline-secondary share-btn" href="mailto:?subject={{ event.title|urlencode }}&body={{ share_url|urlencode }}" aria-label="Share by email"><i class="bi bi-envelope"></i></a>
-        <button class="btn btn-soft btn-sm" type="button" data-copy="{{ share_url }}"><i class="bi bi-link-45deg me-1"></i>Copy link</button>
-        <button class="btn btn-soft btn-sm" type="button" data-native-share data-title="{{ event.title }}" data-text="Check out this event on EventHub" data-url="{{ share_url }}"><i class="bi bi-share me-1"></i>Share…</button>
+
+        <a class="btn btn-outline-success share-btn"
+           target="_blank"
+           rel="noopener"
+           href="https://wa.me/?text={{ event.title|urlencode }}%20{{ share_url|urlencode }}"
+           aria-label="Share on WhatsApp">
+          <i class="bi bi-whatsapp"></i>
+        </a>
+
+        <a class="btn btn-outline-dark share-btn"
+           target="_blank"
+           rel="noopener"
+           href="https://twitter.com/intent/tweet?text={{ event.title|urlencode }}&url={{ share_url|urlencode }}"
+           aria-label="Share on X">
+          <i class="bi bi-twitter-x"></i>
+        </a>
+
+        <a class="btn btn-outline-primary share-btn"
+           target="_blank"
+           rel="noopener"
+           href="https://www.facebook.com/sharer/sharer.php?u={{ share_url|urlencode }}"
+           aria-label="Share on Facebook">
+          <i class="bi bi-facebook"></i>
+        </a>
+
+        <a class="btn btn-outline-secondary share-btn"
+           href="mailto:?subject={{ event.title|urlencode }}&body={{ share_url|urlencode }}"
+           aria-label="Share by email">
+          <i class="bi bi-envelope"></i>
+        </a>
+
+        <button class="btn btn-soft btn-sm" type="button" data-copy="{{ share_url }}">
+          <i class="bi bi-link-45deg me-1"></i>Copy link
+        </button>
+
+        <button class="btn btn-soft btn-sm"
+                type="button"
+                data-native-share
+                data-title="{{ event.title }}"
+                data-text="Check out this event on EventHub"
+                data-url="{{ share_url }}">
+          <i class="bi bi-share me-1"></i>Share…
+        </button>
+
       </div>
     </div>
 
-    <div class="col-lg-4"><div class="sticky-side">
-      <div class="surface mb-3">
-        <div class="d-flex justify-content-between align-items-center mb-3"><span class="price-tag fs-4">{{ event.price_label }}</span>
-          {% if user.is_authenticated and event.is_published %}<form class="fav-form" method="post" action="{% url 'events:favorite' event.slug %}">{% csrf_token %}<button type="submit" class="btn btn-soft fav-btn {% if is_favorite %}active{% endif %}" style="position:static;width:auto;height:auto;border-radius:999px;background:var(--eh-primary-soft)"><i class="bi bi-heart i-off me-1"></i><i class="bi bi-heart-fill i-on me-1"></i>Save</button></form>
-          {% elif event.is_published %}<a class="btn btn-soft btn-sm" href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}"><i class="bi bi-heart me-1"></i>Save</a>{% endif %}</div>
-        <div class="d-flex justify-content-between small mb-1"><span class="fw-semibold">{{ event.registered_count }} of {{ event.capacity }} registered</span><span class="text-muted">{{ event.spots_left }} left</span></div>
-        <div class="progress mb-3" role="progressbar" aria-valuenow="{{ event.fill_percent }}" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar" style="width:{{ event.fill_percent }}%"></div></div>
+    <!-- Registration section -->
+    <div class="col-lg-4">
+      <div class="sticky-side">
 
-        {% if registration and registration.status == 'confirmed' %}
-          <div class="alert alert-success small mb-3"><i class="bi bi-check-circle-fill me-1"></i>You're registered for this event.</div>
-          <a class="btn btn-primary w-100 mb-2" href="{% url 'registrations:ticket' registration.ticket_code %}"><i class="bi bi-qr-code me-1"></i>View my ticket</a>
-          {% if not event.has_ended %}<form method="post" action="{% url 'registrations:cancel' event.slug %}" data-confirm="Cancel your registration for this event?">{% csrf_token %}<button class="btn btn-outline-danger w-100" type="submit">Cancel registration</button></form>{% endif %}
-        {% elif event.status != 'approved' %}<button class="btn btn-secondary w-100" disabled>Registration unavailable</button>
-        {% elif event.has_ended %}<button class="btn btn-secondary w-100" disabled>Event has ended</button>
-        {% elif event.is_full %}<button class="btn btn-secondary w-100" disabled>Sold out</button>
-        {% elif not event.registration_open %}<button class="btn btn-secondary w-100" disabled>Registration closed</button>
-        {% elif user.is_authenticated and event.organizer_id == user.id %}<button class="btn btn-secondary w-100" disabled>You organize this event</button>
-        {% elif user.is_authenticated %}
-          {% if registration %}<p class="small text-muted">Your earlier registration was cancelled. You can register again.</p>{% endif %}
-          <form method="post" action="{% url 'registrations:register' event.slug %}">{% csrf_token %}<button class="btn btn-primary btn-lg w-100" type="submit">Register now</button></form>
-        {% else %}<a class="btn btn-primary btn-lg w-100" href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">Log in to register</a>{% endif %}
-        {% if event.status == 'approved' and event.registration_open %}<p class="small text-muted mt-2 mb-0"><i class="bi bi-hourglass me-1"></i>Registration closes {{ event.effective_deadline|date:"j M, g:i A" }}</p>{% endif %}
-      </div>
+        <div class="surface mb-3">
 
-      {% if can_manage %}
-      <div class="surface surface-flat">
-        <h6 class="fw-bold mb-3"><i class="bi bi-gear me-1"></i>Manage event</h6>
-        <div class="d-grid gap-2">
-          <a class="btn btn-soft" href="{% url 'events:edit' event.slug %}"><i class="bi bi-pencil me-1"></i>Edit event</a>
-          <a class="btn btn-soft" href="{% url 'dashboard:attendees' event.slug %}"><i class="bi bi-people me-1"></i>Attendees ({{ event.registered_count }})</a>
-          {% if event.status == 'approved' %}<form method="post" action="{% url 'events:cancel' event.slug %}" data-confirm="Cancel this event? All registered attendees will be notified.">{% csrf_token %}<button class="btn btn-outline-secondary w-100" type="submit">Cancel event</button></form>{% endif %}
-          <a class="btn btn-outline-danger" href="{% url 'events:delete' event.slug %}"><i class="bi bi-trash me-1"></i>Delete</a>
+          <div class="d-flex justify-content-between align-items-center mb-3">
+
+            <span class="price-tag fs-4">{{ event.price_label }}</span>
+
+            {% if user.is_authenticated and event.is_published %}
+              <form class="fav-form"
+                    method="post"
+                    action="{% url 'events:favorite' event.slug %}">
+                {% csrf_token %}
+
+                <button type="submit"
+                        class="btn btn-soft fav-btn {% if is_favorite %}active{% endif %}"
+                        style="position:static;width:auto;height:auto;border-radius:999px;background:var(--eh-primary-soft)">
+                  <i class="bi bi-heart i-off me-1"></i>
+                  <i class="bi bi-heart-fill i-on me-1"></i>
+                  Save
+                </button>
+              </form>
+
+            {% elif event.is_published %}
+              <a class="btn btn-soft btn-sm"
+                 href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">
+                <i class="bi bi-heart me-1"></i>Save
+              </a>
+            {% endif %}
+
+          </div>
+
+          <div class="d-flex justify-content-between small mb-1">
+            <span class="fw-semibold">
+              {{ event.registered_count }} of {{ event.capacity }} registered
+            </span>
+            <span class="text-muted">{{ event.spots_left }} left</span>
+          </div>
+
+          <div class="progress mb-3"
+               role="progressbar"
+               aria-valuenow="{{ event.fill_percent }}"
+               aria-valuemin="0"
+               aria-valuemax="100">
+            <div class="progress-bar"
+                 style="width:{{ event.fill_percent }}%">
+            </div>
+          </div>
+
+          {% if registration and registration.status == 'confirmed' %}
+
+            <div class="alert alert-success small mb-3">
+              <i class="bi bi-check-circle-fill me-1"></i>
+              You're registered for this event.
+            </div>
+
+            <a class="btn btn-primary w-100 mb-2"
+               href="{% url 'registrations:ticket' registration.ticket_code %}">
+              <i class="bi bi-qr-code me-1"></i>View my ticket
+            </a>
+
+            {% if not event.has_ended %}
+              <form method="post"
+                    action="{% url 'registrations:cancel' event.slug %}"
+                    data-confirm="Cancel your registration for this event?">
+                {% csrf_token %}
+                <button class="btn btn-outline-danger w-100" type="submit">
+                  Cancel registration
+                </button>
+              </form>
+            {% endif %}
+
+          {% elif event.status != 'approved' %}
+
+            <button class="btn btn-secondary w-100" disabled>
+              Registration unavailable
+            </button>
+
+          {% elif event.has_ended %}
+
+            <button class="btn btn-secondary w-100" disabled>
+              Event has ended
+            </button>
+
+          {% elif event.is_full %}
+
+            <button class="btn btn-secondary w-100" disabled>
+              Sold out
+            </button>
+
+          {% elif not event.registration_open %}
+
+            <button class="btn btn-secondary w-100" disabled>
+              Registration closed
+            </button>
+
+          {% elif user.is_authenticated and event.organizer_id == user.id %}
+
+            <button class="btn btn-secondary w-100" disabled>
+              You organize this event
+            </button>
+
+          {% elif user.is_authenticated %}
+
+            {% if registration %}
+              <p class="small text-muted">
+                Your earlier registration was cancelled. You can register again.
+              </p>
+            {% endif %}
+
+            <form method="post"
+                  action="{% url 'registrations:register' event.slug %}">
+              {% csrf_token %}
+              <button class="btn btn-primary btn-lg w-100" type="submit">
+                Register now
+              </button>
+            </form>
+
+          {% else %}
+
+            <a class="btn btn-primary btn-lg w-100"
+               href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">
+              Log in to register
+            </a>
+
+          {% endif %}
+
+          {% if event.status == 'approved' and event.registration_open %}
+            <p class="small text-muted mt-2 mb-0">
+              <i class="bi bi-hourglass me-1"></i>
+              Registration closes {{ event.effective_deadline|date:"j M, g:i A" }}
+            </p>
+          {% endif %}
+
         </div>
-      </div>{% endif %}
-    </div></div>
+
+        <!-- Event management -->
+        {% if can_manage %}
+
+          <div class="surface surface-flat">
+
+            <h6 class="fw-bold mb-3">
+              <i class="bi bi-gear me-1"></i>Manage event
+            </h6>
+
+            <div class="d-grid gap-2">
+
+              <a class="btn btn-soft"
+                 href="{% url 'events:edit' event.slug %}">
+                <i class="bi bi-pencil me-1"></i>Edit event
+              </a>
+
+              <a class="btn btn-soft"
+                 href="{% url 'dashboard:attendees' event.slug %}">
+                <i class="bi bi-people me-1"></i>
+                Attendees ({{ event.registered_count }})
+              </a>
+
+              {% if event.status == 'approved' %}
+                <form method="post"
+                      action="{% url 'events:cancel' event.slug %}"
+                      data-confirm="Cancel this event? All registered attendees will be notified.">
+                  {% csrf_token %}
+                  <button class="btn btn-outline-secondary w-100" type="submit">
+                    Cancel event
+                  </button>
+                </form>
+              {% endif %}
+
+              <a class="btn btn-outline-danger"
+                 href="{% url 'events:delete' event.slug %}">
+                <i class="bi bi-trash me-1"></i>Delete
+              </a>
+
+            </div>
+          </div>
+
+        {% endif %}
+
+      </div>
+    </div>
+
   </div>
 
-  {% if related %}<section class="section mt-4"><div class="section-head"><div><h2>You might also like</h2></div></div>{% include "partials/_event_grid.html" with events=related %}</section>{% endif %}
+  {% if related %}
+    <section class="section mt-4">
+      <div class="section-head">
+        <div>
+          <h2>You might also like</h2>
+        </div>
+      </div>
+
+      {% include "partials/_event_grid.html" with events=related %}
+    </section>
+  {% endif %}
+
 </div>
 {% endblock %}
