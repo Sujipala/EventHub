@@ -10,7 +10,7 @@ from django.utils import timezone
 from django.utils.text import slugify
 
 from core.utils import process_image  # noqa: F401  (re-exported for forms)
-
+from .category_images import get_category_image
 
 class Category(models.Model):
     name = models.CharField(max_length=60, unique=True)
@@ -209,6 +209,10 @@ class Event(models.Model):
     @property
     def poster_url(self):
         return self.poster.url if self.poster else ""
+
+    @property
+    def category_image_url(self):
+        return get_category_image(self)
 
     def can_be_managed_by(self, user) -> bool:
         return user.is_authenticated and (user.is_admin_role or (user.can_manage_events and self.organizer_id == user.id))

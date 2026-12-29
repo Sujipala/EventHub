@@ -1,25 +1,97 @@
 {% load humanize %}
+
 <article class="event-card">
   <div class="poster">
-    {% if event.poster %}<img src="{{ event.poster.url }}" alt="Poster of {{ event.title }}" loading="lazy" width="640" height="400">{% else %}<div class="poster-fallback"><i class="bi {{ event.category.icon }}"></i></div>{% endif %}
-    <span class="badge-cat"><i class="bi {{ event.category.icon }} me-1"></i>{{ event.category.name }}</span>
+
+    <img
+      src="{{ event.category_image_url }}"
+      alt="Poster of {{ event.title }}"
+      loading="lazy"
+      width="640"
+      height="400"
+    >
+
+    <span class="badge-cat">
+      <i class="bi {{ event.category.icon }} me-1"></i>
+      {{ event.category.name }}
+    </span>
+
     {% if user.is_authenticated %}
-    <form class="fav-form" method="post" action="{% url 'events:favorite' event.slug %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
-      <button type="submit" class="fav-btn {% if event.id in fav_ids %}active{% endif %}" aria-label="Toggle favorite" title="Save to favorites"><i class="bi bi-heart i-off"></i><i class="bi bi-heart-fill i-on"></i></button></form>
-    {% else %}<a class="fav-btn" href="{% url 'accounts:login' %}?next={{ request.get_full_path|urlencode }}" aria-label="Log in to save" title="Log in to save"><i class="bi bi-heart"></i></a>{% endif %}
-    <div class="date-pill"><b>{{ event.start_date|date:"d" }}</b><span>{{ event.start_date|date:"M" }}</span></div>
+      <form class="fav-form" method="post" action="{% url 'events:favorite' event.slug %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button
+          type="submit"
+          class="fav-btn {% if event.id in fav_ids %}active{% endif %}"
+          aria-label="Toggle favorite"
+          title="Save to favorites"
+        >
+          <i class="bi bi-heart i-off"></i>
+          <i class="bi bi-heart-fill i-on"></i>
+        </button>
+      </form>
+    {% else %}
+      <a
+        class="fav-btn"
+        href="{% url 'accounts:login' %}?next={{ request.get_full_path|urlencode }}"
+        aria-label="Log in to save"
+        title="Log in to save"
+      >
+        <i class="bi bi-heart"></i>
+      </a>
+    {% endif %}
+
+    <div class="date-pill">
+      <b>{{ event.start_date|date:"d" }}</b>
+      <span>{{ event.start_date|date:"M" }}</span>
+    </div>
+
   </div>
+
   <div class="body">
-    <h3><a href="{{ event.get_absolute_url }}">{{ event.title }}</a></h3>
-    <div class="meta"><i class="bi bi-geo-alt"></i>{{ event.venue }}, {{ event.city }}</div>
-    <div class="meta"><i class="bi bi-clock"></i>{{ event.start_date|date:"D, j M" }}{% if event.is_multi_day %} – {{ event.end_date|date:"j M" }}{% endif %} · {{ event.start_time|time:"g:i A" }}</div>
-    {% if show_status %}<div><span class="chip {% if event.status == 'approved' %}chip-success{% elif event.status == 'pending' %}chip-warning{% elif event.status == 'rejected' %}chip-danger{% else %}chip-muted{% endif %}">{{ event.get_status_display }}</span></div>{% endif %}
+    <h3>
+      <a href="{{ event.get_absolute_url }}">{{ event.title }}</a>
+    </h3>
+
+    <div class="meta">
+      <i class="bi bi-geo-alt"></i>
+      {{ event.venue }}, {{ event.city }}
+    </div>
+
+    <div class="meta">
+      <i class="bi bi-clock"></i>
+      {{ event.start_date|date:"D, j M" }}
+      {% if event.is_multi_day %}
+        – {{ event.end_date|date:"j M" }}
+      {% endif %}
+      · {{ event.start_time|time:"g:i A" }}
+    </div>
+
+    {% if show_status %}
+      <div>
+        <span class="chip {% if event.status == 'approved' %}chip-success{% elif event.status == 'pending' %}chip-warning{% elif event.status == 'rejected' %}chip-danger{% else %}chip-muted{% endif %}">
+          {{ event.get_status_display }}
+        </span>
+      </div>
+    {% endif %}
+
     <div class="foot">
       <span class="price-tag">{{ event.price_label }}</span>
-      {% if event.status == 'cancelled' %}<span class="chip chip-muted">Cancelled</span>
-      {% elif event.is_full %}<span class="chip chip-danger">Sold out</span>
-      {% elif event.spots_left <= 10 %}<span class="chip chip-warning">{{ event.spots_left }} spot{{ event.spots_left|pluralize }} left</span>
-      {% else %}<span class="text-muted"><i class="bi bi-people me-1"></i>{{ event.registered_count }} going</span>{% endif %}
+
+      {% if event.status == 'cancelled' %}
+        <span class="chip chip-muted">Cancelled</span>
+      {% elif event.is_full %}
+        <span class="chip chip-danger">Sold out</span>
+      {% elif event.spots_left <= 10 %}
+        <span class="chip chip-warning">
+          {{ event.spots_left }} spot{{ event.spots_left|pluralize }} left
+        </span>
+      {% else %}
+        <span class="text-muted">
+          <i class="bi bi-people me-1"></i>
+          {{ event.registered_count }} going
+        </span>
+      {% endif %}
     </div>
   </div>
 </article>
