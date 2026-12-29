@@ -3,13 +3,14 @@
 <article class="event-card">
   <div class="poster">
 
-    <img
-      src="{{ event.category_image_url }}"
-      alt="Poster of {{ event.title }}"
-      loading="lazy"
-      width="640"
-      height="400"
-    >
+   <img
+  src="{{ event.category_image_url }}"
+  alt="Poster of {{ event.title }}"
+  loading="lazy"
+  width="640"
+  height="400"
+  onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1511578314322-379afb476865?w=800&auto=format&fit=crop&q=80';"
+     >
 
     <span class="badge-cat">
       <i class="bi {{ event.category.icon }} me-1"></i>

@@ -59,28 +59,29 @@ DEFAULT_IMAGE = (
 
 
 def get_category_image(event):
-    """
-    Automatically return an image based on event category.
-    """
+    """Return an available image for the event."""
 
-    # 1. Give priority to uploaded event posters.
+    # Use uploaded poster only if the actual file exists.
     if event.poster:
-        return event.poster.url
+        try:
+            if event.poster.storage.exists(event.poster.name):
+                return event.poster.url
+        except (OSError, ValueError):
+            pass
 
-    # 2. Get category name.
+    # Get category name.
     category_name = ""
 
     if event.category:
         category_name = event.category.name.lower().strip()
 
-    # 3. Find matching category image.
+    # Match category.
     for keyword, image_url in CATEGORY_IMAGE_MAP.items():
         if keyword in category_name:
             return image_url
 
-    # 4. Festival fallback.
+    # Festival fallback.
     if event.is_festival:
         return CATEGORY_IMAGE_MAP["festival"]
 
-    # 5. Return default image.
     return DEFAULT_IMAGE
